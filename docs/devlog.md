@@ -122,3 +122,44 @@ Created the following modules:
 ## Outcome
 Completed the FastAPI core layer, connecting the existing invoice domain and repository to HTTP endpoints.
 
+
+---
+
+# Day 5 — Invoice Extraction Pipeline
+
+## Objective
+
+Introduce a structured invoice extraction interface and a concrete JSON-based extractor.
+
+## Work Completed
+
+### 1. Extraction Interface
+
+- Retained the `InvoiceExtractor` Protocol.
+- Defined a consistent interface for extracting an `Invoice` from raw document bytes.
+
+### 2. JSON Extraction
+
+- Implemented `JsonInvoiceExtractor`.
+- Added JSON byte decoding and parsing.
+- Validated extracted data using the existing Pydantic `Invoice` model.
+- Added `InvoiceExtractionError` for invalid JSON and invalid invoice data.
+
+### 3. Testing
+
+- Added `tests/test_extractor.py`.
+- Tested successful invoice extraction.
+- Tested malformed JSON.
+- Tested invalid UTF-8 input.
+- Tested invalid invoice data.
+
+### 4. Code Quality
+
+- Applied Ruff formatting.
+- Verified the implementation with the project's linting, formatting, and strict typing tools.
+
+## Outcome
+
+Completed the first structured invoice extraction implementation. The Protocol allows future PDF, OCR, and AI-based extractors to be added independently.
+
+**Status: Complete**
