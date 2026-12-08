@@ -12,3 +12,41 @@
 - Built strictly validated Pydantic Invoice and InvoiceLine models with Decimal-based monetary calculations.
 - Created an InvoiceExtractor Protocol and a reusable generic in-memory repository using Python 3.12+ syntax.
 - Implemented context-manager-based cost and latency tracking, including a class-based version, and added tests.
+
+## Day 3 — Resilient Async HTTP Layer
+
+### What I built
+- Implemented an asynchronous HTTP client using `httpx.AsyncClient`.
+- Added semaphore-based concurrency control.
+- Implemented a rate limiter using `asyncio.Lock`.
+- Added per-attempt timeouts.
+- Added retries for transient HTTP status codes and transport errors.
+- Implemented exponential backoff with jitter.
+- Preserved cancellation behavior using asyncio cancellation semantics.
+- Reused a shared async HTTP client across requests.
+
+### Testing
+- Created a flaky FastAPI test server that simulates random delays and failures.
+- Added HTTP tests using `respx` and `pytest-asyncio`.
+- Verified retries, timeout behavior, concurrency limits, rate limiting, result ordering, and cancellation.
+- All 29 project tests passed.
+
+### Benchmarks
+
+| URLs | Concurrency | Rate limit | Wall time | Successful | Retried |
+|---:|---:|---:|---:|---:|---:|
+| 50 | 1 | 100/sec | 46.70s | 48/50 | 10 |
+| 50 | 10 | 20/sec | 14.27s | 50/50 | 14 |
+| 50 | 25 | 100/sec | 7.38s | 50/50 | 11 |
+
+### Blocking vs async experiment
+- `time.sleep()` in 5 gathered coroutines: 5.02s
+- `asyncio.sleep()` in 5 gathered coroutines: 1.00s
+- `asyncio.to_thread()` in 5 gathered coroutines: 1.01s
+
+### Verification
+- Ruff lint: passed
+- Ruff format: passed
+- mypy: passed
+- pytest: 29 passed
+
