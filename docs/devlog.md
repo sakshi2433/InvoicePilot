@@ -61,3 +61,64 @@
 - Working tree clean.
 
 **Status: Complete**
+
+---
+
+# Day 4 — FastAPI Core
+
+## Objective
+Build the FastAPI application layer for InvoicePilot and expose invoice management endpoints.
+
+## Work Completed
+
+### 1. FastAPI Application
+- Created `app/main.py`.
+- Implemented an application factory using `create_app()`.
+- Configured API title, description, and version.
+- Registered the invoice router.
+- Initialized the in-memory invoice repository through application state.
+
+### 2. API Structure
+Created the following modules:
+- `app/api/__init__.py`
+- `app/api/dependencies.py`
+- `app/api/routes/__init__.py`
+- `app/api/routes/invoices.py`
+
+### 3. Invoice Endpoints
+
+| Method | Endpoint | Function |
+|---|---|---|
+| POST | `/api/v1/invoices` | Create an invoice |
+| GET | `/api/v1/invoices` | List invoices |
+| GET | `/api/v1/invoices/{invoice_id}` | Retrieve an invoice |
+| DELETE | `/api/v1/invoices/{invoice_id}` | Delete an invoice |
+
+### 4. Dependency Injection
+- Added repository dependency injection.
+- Reused the application-level invoice repository.
+- Used explicit typing with `cast()` for mypy compatibility.
+
+### 5. Error Handling
+- Added duplicate invoice handling with HTTP 409.
+- Added missing invoice handling with HTTP 404.
+- Added structured request validation errors with HTTP 422.
+
+### 6. Testing
+- Added `tests/test_api.py`.
+- Covered invoice creation, duplicate detection, listing, retrieval, deletion, missing invoices, and invalid request data.
+
+### 7. Code Quality
+- Addressed Ruff B008 warnings for FastAPI dependency declarations.
+- Resolved strict mypy typing for application state.
+- Maintained the project's Ruff, mypy, and pytest configuration.
+
+## Git
+- Branch: `feat/fastapi-core`
+- Commit: `f5db0a2`
+- Pull Request: #3
+- Status: Merged into `main`
+
+## Outcome
+Completed the FastAPI core layer, connecting the existing invoice domain and repository to HTTP endpoints.
+
