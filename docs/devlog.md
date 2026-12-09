@@ -163,3 +163,87 @@ Introduce a structured invoice extraction interface and a concrete JSON-based ex
 Completed the first structured invoice extraction implementation. The Protocol allows future PDF, OCR, and AI-based extractors to be added independently.
 
 **Status: Complete**
+
+---
+
+# Day 6 — Docker, PostgreSQL, and Deployment Readiness
+
+## Objective
+
+Containerize InvoicePilot, integrate PostgreSQL, automate database migrations, and introduce Docker-based CI smoke testing.
+
+## Work Completed
+
+### 1. PostgreSQL Integration
+
+- Integrated PostgreSQL using SQLAlchemy's asynchronous engine and sessions.
+- Implemented an asynchronous SQL invoice repository.
+- Added database models for invoice persistence.
+- Configured database connections through environment-based settings.
+- Retained SQLite support for local testing.
+
+### 2. Database Migrations
+
+- Initialized Alembic with asynchronous database support.
+- Added the initial migration to create the invoices table.
+- Configured migrations to use the application database URL.
+- Verified that migrations run successfully during Docker Compose startup.
+
+### 3. Docker Application Image
+
+- Created a production-oriented Dockerfile using Python 3.13 slim.
+- Installed production dependencies using uv.
+- Used a non-root application user.
+- Added a `.dockerignore` file to exclude development artifacts and unnecessary files from the build context.
+
+### 4. Docker Compose
+
+- Added PostgreSQL 16 using Docker Compose.
+- Added a dedicated migration service.
+- Configured the API to start after database health and successful migration completion.
+- Added PostgreSQL and API healthchecks.
+- Added a persistent PostgreSQL data volume.
+
+### 5. Health and Readiness Endpoints
+
+- Implemented `/health` as a liveness endpoint.
+- Implemented `/ready` as a database readiness endpoint.
+- Added a database connectivity check using `SELECT 1`.
+- Returns HTTP 503 when the database is unavailable.
+
+### 6. Docker Verification
+
+- Successfully built the InvoicePilot Docker image.
+- Started PostgreSQL, ran Alembic migrations, and started the API.
+- Verified `/health` and `/ready` return HTTP 200.
+- Created and retrieved an invoice through the API.
+- Restarted the API container and verified that the invoice remained persisted in PostgreSQL.
+
+### 7. CI Docker Smoke Test
+
+- Added a separate `docker-smoke` GitHub Actions job.
+- Configured CI to build and start Docker Compose services.
+- Added readiness polling and an invoice API smoke test.
+- Added cleanup using `docker compose down -v`.
+
+### 8. Documentation
+
+- Updated README with Docker Compose quickstart instructions.
+- Documented database migrations, API endpoints, and local development commands.
+- Documented Docker service startup and shutdown.
+
+### 9. Verification
+
+- Ruff lint: passed
+- Ruff format: passed after formatting
+- mypy: passed
+- pytest: 44 passed
+- Docker Compose configuration: validated
+- Docker API health and readiness: HTTP 200
+- PostgreSQL persistence across API restart: verified
+
+## Outcome
+
+Completed Docker-based application deployment setup with PostgreSQL persistence, automated migrations, health monitoring, and a Docker smoke-test workflow in CI.
+
+**Status: Implementation and local verification complete.**

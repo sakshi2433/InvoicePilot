@@ -10,6 +10,6 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    database_url: str = "sqlite:///./invoicepilot.db"
+    database_url: str = "sqlite+aiosqlite:///./invoicepilot.db"
     env: str = "development"
     log_level: str = "INFO"

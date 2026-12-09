@@ -6,7 +6,7 @@ from app.config import Settings
 def test_default_settings() -> None:
     settings = Settings()
 
-    assert settings.database_url == "sqlite:///./invoicepilot.db"
+    assert settings.database_url == "sqlite+aiosqlite:///./invoicepilot.db"
     assert settings.env == "development"
     assert settings.log_level == "INFO"
 

@@ -8,3 +8,13 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables
+.env
+.env.*
+!.env.example
