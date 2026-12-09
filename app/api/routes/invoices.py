@@ -1,10 +1,15 @@
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from typing import Annotated
 
-from app.api.dependencies import get_invoice_repository
+from fastapi import APIRouter, Depends, HTTPException, Response, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.repository import DuplicateInvoiceError, SQLInvoiceRepository
+from app.db.session import get_session
 from app.domain.invoice import Invoice
-from app.domain.repository import InvoiceRepository
 
 router = APIRouter(prefix="/invoices", tags=["invoices"])
+
+SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
 
 @router.post(
@@ -12,35 +17,36 @@ router = APIRouter(prefix="/invoices", tags=["invoices"])
     response_model=Invoice,
     status_code=status.HTTP_201_CREATED,
 )
-def create_invoice(
+async def create_invoice(
     invoice: Invoice,
-    repository: InvoiceRepository = Depends(get_invoice_repository),  # noqa: B008
+    session: SessionDep,
 ) -> Invoice:
-    invoice_id = invoice.invoice_number
+    repository = SQLInvoiceRepository(session)
 
-    if repository.get(invoice_id) is not None:
+    try:
+        await repository.save(invoice)
+    except DuplicateInvoiceError:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Invoice already exists",
-        )
+        ) from None
 
-    repository.save(invoice_id, invoice)
     return invoice
 
 
 @router.get("", response_model=list[Invoice])
-def list_invoices(
-    repository: InvoiceRepository = Depends(get_invoice_repository),  # noqa: B008
-) -> list[Invoice]:
-    return repository.list_all()
+async def list_invoices(session: SessionDep) -> list[Invoice]:
+    repository = SQLInvoiceRepository(session)
+    return await repository.list_all()
 
 
 @router.get("/{invoice_id}", response_model=Invoice)
-def get_invoice(
+async def get_invoice(
     invoice_id: str,
-    repository: InvoiceRepository = Depends(get_invoice_repository),  # noqa: B008
+    session: SessionDep,
 ) -> Invoice:
-    invoice = repository.get(invoice_id)
+    repository = SQLInvoiceRepository(session)
+    invoice = await repository.get(invoice_id)
 
     if invoice is None:
         raise HTTPException(
@@ -55,11 +61,12 @@ def get_invoice(
     "/{invoice_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-def delete_invoice(
+async def delete_invoice(
     invoice_id: str,
-    repository: InvoiceRepository = Depends(get_invoice_repository),  # noqa: B008
+    session: SessionDep,
 ) -> Response:
-    deleted = repository.delete(invoice_id)
+    repository = SQLInvoiceRepository(session)
+    deleted = await repository.delete(invoice_id)
 
     if not deleted:
         raise HTTPException(

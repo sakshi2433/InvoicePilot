@@ -1,10 +1,20 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app.api.routes.health import router as health_router
 from app.api.routes.invoices import router as invoices_router
-from app.domain.repository import InvoiceRepository
+from app.db.session import engine
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    yield
+    await engine.dispose()
 
 
 def create_app() -> FastAPI:
@@ -12,9 +22,10 @@ def create_app() -> FastAPI:
         title="InvoicePilot API",
         description="API for invoice management and processing.",
         version="0.1.0",
+        lifespan=lifespan,
     )
 
-    app.state.invoice_repository = InvoiceRepository()
+    app.include_router(health_router)
 
     app.include_router(
         invoices_router,

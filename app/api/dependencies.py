@@ -1,9 +1,3 @@
-from typing import cast
+from app.db.session import get_session
 
-from fastapi import Request
-
-from app.domain.repository import InvoiceRepository
-
-
-def get_invoice_repository(request: Request) -> InvoiceRepository:
-    return cast(InvoiceRepository, request.app.state.invoice_repository)
+__all__ = ["get_session"]
