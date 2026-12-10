@@ -1,62 +1,19 @@
-import asyncio
-from collections.abc import AsyncIterator, Iterator
-from pathlib import Path
+from collections.abc import AsyncIterator
 from typing import cast
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy.ext.asyncio import (
-    AsyncSession,
-    async_sessionmaker,
-    create_async_engine,
-)
-from sqlalchemy.pool import NullPool
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.base import Base
-from app.db.models import InvoiceRecord  # noqa: F401
 from app.db.session import get_session
-from app.main import create_app
-from tests.test_invoice import make_invoice
+from tests.factories import invoice_payload
 
-
-@pytest.fixture
-def client(tmp_path: Path) -> Iterator[TestClient]:
-    database_path = tmp_path / "test.db"
-    test_engine = create_async_engine(
-        f"sqlite+aiosqlite:///{database_path}",
-        poolclass=NullPool,
-    )
-    test_session_factory = async_sessionmaker(
-        bind=test_engine,
-        class_=AsyncSession,
-        expire_on_commit=False,
-    )
-
-    app: FastAPI = create_app()
-
-    async def override_get_session() -> AsyncIterator[AsyncSession]:
-        async with test_session_factory() as session:
-            yield session
-
-    async def create_tables() -> None:
-        async with test_engine.begin() as connection:
-            await connection.run_sync(Base.metadata.create_all)
-
-    app.dependency_overrides[get_session] = override_get_session
-
-    try:
-        asyncio.run(create_tables())
-
-        with TestClient(app) as test_client:
-            yield test_client
-    finally:
-        app.dependency_overrides.clear()
-        asyncio.run(test_engine.dispose())
+pytestmark = pytest.mark.integration
 
 
 def test_create_invoice(client: TestClient) -> None:
-    payload = make_invoice().model_dump(mode="json")
+    payload = invoice_payload()
 
     response = client.post("/api/v1/invoices", json=payload)
 
@@ -65,7 +22,7 @@ def test_create_invoice(client: TestClient) -> None:
 
 
 def test_create_duplicate_invoice(client: TestClient) -> None:
-    payload = make_invoice().model_dump(mode="json")
+    payload = invoice_payload()
 
     first_response = client.post("/api/v1/invoices", json=payload)
     second_response = client.post("/api/v1/invoices", json=payload)
@@ -76,7 +33,7 @@ def test_create_duplicate_invoice(client: TestClient) -> None:
 
 
 def test_list_invoices(client: TestClient) -> None:
-    payload = make_invoice().model_dump(mode="json")
+    payload = invoice_payload()
     client.post("/api/v1/invoices", json=payload)
 
     response = client.get("/api/v1/invoices")
@@ -87,7 +44,7 @@ def test_list_invoices(client: TestClient) -> None:
 
 
 def test_get_invoice(client: TestClient) -> None:
-    payload = make_invoice().model_dump(mode="json")
+    payload = invoice_payload()
     client.post("/api/v1/invoices", json=payload)
 
     response = client.get("/api/v1/invoices/INV-001")
@@ -104,7 +61,7 @@ def test_get_missing_invoice(client: TestClient) -> None:
 
 
 def test_delete_invoice(client: TestClient) -> None:
-    payload = make_invoice().model_dump(mode="json")
+    payload = invoice_payload()
     client.post("/api/v1/invoices", json=payload)
 
     response = client.delete("/api/v1/invoices/INV-001")
@@ -123,7 +80,7 @@ def test_delete_missing_invoice(client: TestClient) -> None:
 def test_invalid_invoice_returns_validation_error(
     client: TestClient,
 ) -> None:
-    payload = make_invoice().model_dump(mode="json")
+    payload = invoice_payload()
     payload["lines"] = []
 
     response = client.post("/api/v1/invoices", json=payload)

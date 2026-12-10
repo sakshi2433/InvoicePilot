@@ -1,3 +1,4 @@
+
 name: CI
 
 on: [push, pull_request]
@@ -5,6 +6,24 @@ on: [push, pull_request]
 jobs:
   check:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: invoicepilot
+          POSTGRES_PASSWORD: invoicepilot
+          POSTGRES_DB: ip_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U invoicepilot -d ip_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      TEST_DATABASE_URL: postgresql+asyncpg://invoicepilot:invoicepilot@localhost:5432/ip_test
 
     steps:
       - name: Checkout repository
@@ -26,7 +45,7 @@ jobs:
         run: uv run ruff format --check .
 
       - name: Type checking
-        run: uv run mypy app
+        run: uv run mypy app tests
 
       - name: Run tests
         run: uv run pytest
