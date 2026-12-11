@@ -247,3 +247,16 @@ Containerize InvoicePilot, integrate PostgreSQL, automate database migrations, a
 Completed Docker-based application deployment setup with PostgreSQL persistence, automated migrations, health monitoring, and a Docker smoke-test workflow in CI.
 
 **Status: Implementation and local verification complete.**
+
+## Day 8 — Odoo 17 JSON-RPC Integration
+
+- Set up a local Odoo 17 instance with PostgreSQL using Docker Compose.
+- Initialized Odoo with the Purchase and Accounting modules.
+- Added Odoo connection settings using environment variables.
+- Implemented an asynchronous, typed Odoo JSON-RPC client using HTTPX.
+- Added authentication, model method execution, and RPC error handling.
+- Added mocked tests covering authentication, authentication failures, model execution, and RPC errors.
+- Verified the complete test suite: 49 tests passed.
+- Achieved 89.87% overall test coverage, exceeding the 80% requirement.
+- Verified Ruff, formatting, and mypy checks.
+
