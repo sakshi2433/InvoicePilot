@@ -125,3 +125,32 @@ uv run mypy app
 ## License
 
 MIT
+
+
+## LLM Integration
+
+InvoicePilot includes a provider-agnostic asynchronous LLM layer supporting:
+
+- OpenAI
+- Anthropic
+
+The integration provides:
+
+- A shared provider Protocol for completion and streaming.
+- Asynchronous provider adapters.
+- Configurable concurrency limits.
+- Provider-independent error handling.
+- Token usage and latency instrumentation.
+- Time-to-first-token tracking for streaming.
+- A usage ledger and estimated completion costs.
+
+### Configuration
+
+Copy the example environment file:
+
+```bash
+cp .env.example .env
+LLM_PROVIDER=openai
+OPENAI_API_KEY=your_openai_api_key
+OPENAI_MODEL=gpt-6.2-sol
+LLM_MAX_CONCURRENCY=5
