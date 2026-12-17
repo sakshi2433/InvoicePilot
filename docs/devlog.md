@@ -260,3 +260,52 @@ Completed Docker-based application deployment setup with PostgreSQL persistence,
 - Achieved 89.87% overall test coverage, exceeding the 80% requirement.
 - Verified Ruff, formatting, and mypy checks.
 
+
+---
+
+# Day 9 — Provider-Agnostic LLM Integration
+
+## Objective
+
+Build a provider-agnostic asynchronous LLM layer supporting OpenAI and Anthropic, with instrumentation, usage tracking, and error handling.
+
+## Work Completed
+
+### 1. Provider Abstraction
+- Defined typed LLM request, response, message, token usage, and streaming delta models.
+- Created an LLMProvider Protocol.
+- Implemented OpenAI and Anthropic provider adapters.
+- Kept provider SDK integrations inside `app/llm/`.
+
+### 2. Instrumentation and Usage Tracking
+- Added asynchronous concurrency limiting with `asyncio.Semaphore`.
+- Recorded operation latency and streaming time-to-first-token.
+- Tracked input tokens, output tokens, and estimated cost for completed requests.
+- Added a usage ledger for recording LLM calls.
+- Added configurable model pricing.
+
+### 3. Error Handling
+- Added provider-independent LLM exception types.
+- Mapped provider authentication, rate-limit, and API errors.
+- Preserved cancellation behavior.
+
+### 4. Configuration
+- Added environment-based provider selection.
+- Added OpenAI and Anthropic API key and model settings.
+- Added `.env.example` without real credentials.
+
+### 5. Testing and Verification
+- Added mocked LLM provider tests.
+- Verified provider abstraction, instrumentation, and error handling.
+- Verified LLM module coverage above 90%.
+- Verified Ruff, formatting, mypy, and full project checks.
+
+### 6. Live Probe
+- Added `scripts/llm_probe.py` for testing a configured provider.
+- Live API verification remains pending until provider credentials are available.
+
+## Outcome
+
+Completed the initial provider-agnostic LLM integration with asynchronous completion and streaming interfaces, instrumentation, usage accounting, and automated tests.
+
+**Status: Implementation and automated verification complete. Live API verification pending.**

@@ -19,3 +19,13 @@ class Settings(BaseSettings):
     odoo_username: str = "admin"
     odoo_password: str = "admin"
     odoo_timeout: float = 10.0
+
+    llm_provider: str = "openai"
+    openai_api_key: str | None = None
+    anthropic_api_key: str | None = None
+    openai_model: str = "gpt-6.2-sol"
+    anthropic_model: str = "claude-sonnet-5"
+    llm_max_concurrency: int = 5
+
+
+settings = Settings()
