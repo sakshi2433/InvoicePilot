@@ -309,3 +309,34 @@ Build a provider-agnostic asynchronous LLM layer supporting OpenAI and Anthropic
 Completed the initial provider-agnostic LLM integration with asynchronous completion and streaming interfaces, instrumentation, usage accounting, and automated tests.
 
 **Status: Implementation and automated verification complete. Live API verification pending.**
+
+# Day 10 — LLM-Based Structured Invoice Extraction
+
+## Work Completed
+
+### 1. LLM Invoice Extractor
+
+- Added an asynchronous `LLMInvoiceExtractor`.
+- Reused the provider-independent `LLMProvider` interface.
+- Added extraction instructions for structured invoice data.
+- Configured deterministic LLM requests with zero temperature.
+
+### 2. Validation and Error Handling
+
+- Parsed the LLM response as JSON.
+- Validated extracted data using the existing Pydantic `Invoice` model.
+- Handled invalid JSON, invalid invoice data, empty input, and provider failures.
+- Preserved the existing deterministic JSON invoice extractor.
+
+### 3. Testing and Verification
+
+- Added mocked LLM extraction tests.
+- Tested valid extraction, malformed JSON, invalid invoice data, empty input, and provider failures.
+- Isolated configuration tests from the local `.env` file.
+- Verified Ruff, formatting, mypy, and the full test suite.
+
+## Outcome
+
+Completed the provider-independent LLM invoice extraction layer with structured output validation and error handling.
+
+**Status: Implementation and automated verification complete.**
